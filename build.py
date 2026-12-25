@@ -3,7 +3,7 @@ import base64, datetime, hashlib, json, pathlib, re
 root = pathlib.Path(__file__).parent
 src = root / 'src'
 shops = json.loads((src / 'shops.json').read_text('utf-8'))
-CATS = {'牛肉湯','羊肉湯','肉燥飯','米糕','意麵','土魠魚羹','擔仔麵','虱目魚・鹹粥','鴨肉','碗粿・粽','其他小吃','鍋物','台菜','甜點冰品','糕餅','飲料'}
+CATS = {'牛肉湯','羊肉湯','肉燥飯','米糕','意麵','鍋燒麵','土魠魚羹','擔仔麵','虱目魚・鹹粥','鴨肉','碗粿・粽','其他小吃','鍋物','台菜','甜點冰品','糕餅','飲料'}
 BAD = re.compile(r'[<>"\'`\\\x00-\x1f\x7f-\x9f\u061c\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]')
 def need(ok, s):  # 不用 assert：python -O 會略過 assert
     if not ok: raise SystemExit(f'資料錯誤：{str(s)[:200]}')
