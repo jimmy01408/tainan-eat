@@ -37,6 +37,7 @@ h2{font-size:23px;line-height:1.25;font-weight:800}
 .open{color:var(--on);font-weight:700}.shut{color:var(--dim);font-weight:700}.soon{color:var(--soon);font-weight:700}
 .meta span{display:inline-block;margin-right:10px}
 .note{font-size:14px;color:var(--dim)}
+.warn{color:var(--soon)}
 .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .go{background:var(--blue);color:var(--bg);font-weight:700}
 .go.alt{background:var(--soft);color:var(--ink);font-weight:500}

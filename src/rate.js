@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 if (window.top !== window.self) { $('app').remove(); $('framed').hidden = false; return; }
 
 // 本頁不使用定位，也不連線。評分只存在這支手機的瀏覽器，要合併時由使用者自己把代碼傳給同伴。
-const SHOPS = /*SHOPS*/[]; // [代號, 店名]
+const SHOPS = /*SHOPS*/[]; // [代號, 店名, 行政區, Google 評分, 近 30 則平均, 提醒]
 const ITEMS = [['肉', 2, '鮮度、熟度、嫩度'], ['湯', 2, '鮮甜、濃淡、有沒有腥味'], ['飯', 1, '肉燥飯或白飯'], ['菜', 1, '燙青菜和其他小菜'], ['沾醬', 1, '醬料、薑絲搭不搭'], ['環境服務', 1, '乾淨、態度、等候'], ['CP 值', 1, '份量對得起價格嗎']];
 const KEY = 'beef-rating-1', KEY_ME = 'beef-rating-me', KEY_BAD = 'beef-rating-broken', MAX_PEOPLE = 6, MAX_CODE = 100000, EMPTY = '-'.repeat(ITEMS.length);
 const NAME = new Map(SHOPS);
@@ -132,8 +132,14 @@ function drawPeople() {
 }
 function drawShops() {
   const mine = people.get(me)?.r || new Map(), sel = $('shop'), o = [new Option('請選一家店', '')];
-  for (const [id, n] of SHOPS) { const v = mine.get(id); o.push(new Option((v && v[0] !== EMPTY ? '✓ ' : '') + n, id)); }
+  for (const z of new Set(SHOPS.map(x => x[2]))) {
+    const g = document.createElement('optgroup'); g.label = z;
+    for (const [id, n, , star] of SHOPS.filter(x => x[2] === z)) { const v = mine.get(id); g.append(new Option(`${v && v[0] !== EMPTY ? '✓ ' : ''}${n}（${star.toFixed(1)}）`, id)); }
+    o.push(g);
+  }
   sel.replaceChildren(...o); sel.value = shop;
+  const s = SHOPS.find(x => x[0] === shop);
+  say('info', s ? `Google ${s[3].toFixed(1)} 分${s[4] ? `，近 30 則平均 ${s[4].toFixed(2)}` : ''}${s[5] ? `。提醒：${s[5]}` : ''}` : '店名後面的數字是 Google 評分。');
 }
 function setScore(i, c) {
   const r = people.get(me).r, old = r.get(shop) || [EMPTY, 0], s = [...old[0]];

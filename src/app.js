@@ -76,14 +76,18 @@ function body(s, from, wait = 0) {
   const box = el('div', 'shop'), m = el('p', 'meta'), l = left(s, wait);
   box.append(el('h3', '', s.n));
   const { min } = clock(wait), go = wait ? `約 ${wait} 分後前往，` : '';
-  m.append(el('span', l ? (l <= 40 ? 'soon' : 'open') : 'shut', l ? (l >= 1440 ? `${go}整天營業` : `${go}${l <= 40 ? '快打烊，' : ''}營業到 ${hm(min + l)}`) : `休息中，${next(s)}`));
+  const known = s.h.some(d => d.length) || s.x;
+  if (!known) m.append(el('span', 'shut', '營業時間不明'));
+  else m.append(el('span', l ? (l <= 40 ? 'soon' : 'open') : 'shut', l ? (l >= 1440 ? `${go}整天營業` : `${go}${l <= 40 ? '快打烊，' : ''}營業到 ${hm(min + l)}`) : `休息中，${next(s)}`));
   const bits = [s.c.join('、')];
   if (from) bits.push(far(km(from, s)));
+  if (s.g) bits.push(`Google ${s.g.toFixed(1)} 分${s.r ? `，近 30 則 ${s.r.toFixed(2)}` : ''}`);
   if (s.k) bits.push('千則評價');
   if (s.b) bits.push('候補');
   for (const b of bits) m.append(' ', el('span', 'bit', b));
   box.append(m);
   if (s.t) box.append(el('p', 'note', s.t));
+  if (s.w) box.append(el('p', 'note warn', `提醒：${s.w}`));
   const acts = el('div', 'acts');
   acts.append(link('導航', 'go', s, true), link('看店家', 'go alt', s, false));
   box.append(acts);
@@ -93,7 +97,7 @@ function body(s, from, wait = 0) {
 /* ---- 排一趟：正餐 → 小吃 → 甜的 ---- */
 function rnd(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 function pick(groups, from, wait, used, limit) {
-  let c = SHOPS.filter(s => !s.b && !used.includes(s) && s.c.some(x => groups.includes(x)) && left(s, wait) >= 30);
+  let c = SHOPS.filter(s => !s.b && !s.w && !used.includes(s) && s.c.some(x => groups.includes(x)) && left(s, wait) >= 30);
   if (from) {
     c = c.map(s => [km(from, s), s]).filter(x => x[0] <= limit).sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
   }

@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CWnKwCRlm4rymXiGyGjneeOwUDr2kw/pYMRF1jWD4Jo='; style-src 'sha256-1mjaTpkvwFGqFFEbXRxN6cQ/ITR6gEzo97GI8jrVzoc='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LmjCnDLsgQWIw8k5oTCB6rF1vE1zI9yHVFy4gDxkBeQ='; style-src 'sha256-lwTx/SrRHmk9Bw56acTYJ9mDaczaQpHnRoRKU5go9Q0='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -48,6 +48,7 @@ h2{font-size:23px;line-height:1.25;font-weight:800}
 .open{color:var(--on);font-weight:700}.shut{color:var(--dim);font-weight:700}.soon{color:var(--soon);font-weight:700}
 .meta span{display:inline-block;margin-right:10px}
 .note{font-size:14px;color:var(--dim)}
+.warn{color:var(--soon)}
 .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .go{background:var(--blue);color:var(--bg);font-weight:700}
 .go.alt{background:var(--soft);color:var(--ink);font-weight:500}
@@ -94,7 +95,7 @@ h3.sub{font-size:19px;margin:22px 0 6px}
 #best strong{font-variant-numeric:tabular-nums}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;margin-top:10px}
 #all li{padding:6px 0}
-.warn{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:12px}
+p.warn{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:12px}
 @media(max-width:359px){.nums{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #who{gap:18px;margin:0}
 </style>
@@ -116,7 +117,8 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
 <p class="warn" id="nosave" hidden>這個瀏覽器不讓網頁存檔，關掉就會消失。離開前請先複製代碼。</p>
 </section>
 <section id="scorebox" aria-labelledby="t2" hidden><h2 id="t2">評一家</h2>
-<label class="big-lab" for="shop">店家</label><select id="shop"></select>
+<label class="big-lab" for="shop">店家</label><select id="shop" aria-describedby="info"></select>
+<p class="msg" id="info"></p>
 <div id="scores"></div>
 <p id="mine" role="status"></p>
 <button class="text" id="wipe" type="button" hidden>清除這家的評分</button>
@@ -138,6 +140,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
 </main>
 <footer><div class="wrap"><h2>使用前知道</h2><ul>
 <li>總分是每個人的加權平均，再取大家的平均。肉和湯各算兩份，其他各算一份；肉和湯都評了才有總分。</li>
+<li>店名旁的 Google 評分是 2026-12-25 查到的，只供參考，不會算進你們的評比。</li>
 <li>沒吃的項目不用評，不會被當成 0 分。</li>
 <li>評分和暱稱只存在這支手機的瀏覽器，本頁不會上傳，也不使用定位。</li>
 <li>代碼包含這支手機上所有人的暱稱、評過的店、分數和評分時間，清除過的店也會留下紀錄。代碼沒有加密，拿到的人都看得到，請只傳給同伴。</li>
@@ -153,7 +156,7 @@ const $ = id => document.getElementById(id);
 if (window.top !== window.self) { $('app').remove(); $('framed').hidden = false; return; }
 
 // 本頁不使用定位，也不連線。評分只存在這支手機的瀏覽器，要合併時由使用者自己把代碼傳給同伴。
-const SHOPS = [["3HLla9M0","阿誠牛肉湯"],["p0bSO3Zc","友愛牛肉湯"],["f3dPllqM","台南市牛家莊牛肉湯"],["e2A7J_P8","琴記牛肉湯"],["b2Va9jDE","樑記正老店牛肉湯"],["H5CkcPVU","鄭牛肉湯"],["rO5Ls078","周鮮鮮 牛肉湯"],["lAsCglKA","六千泓佐土產牛肉湯"],["MAi6MjYI","鴻牛溫體牛肉湯-國華店"],["mF81onRQ","無名牛肉湯（府前路）"],["HIGlyVB8","盛牛肉湯"],["x19YfuJQ","牛妹牛肉湯"],["8ynuIvmo","鬍鬚忠牛肉湯 安平店"],["NJ0PgdG8","金土產牛肉湯"],["geaCDQI4","下港阿宏牛肉湯"],["pqLWzqsk","阿財牛肉湯（安平古堡街）"],["FK-QMFMo","阿堂牛肉專賣 安平店"],["dMTpws1E","阿財牛肉湯 平豐店"],["JoaUZkOU","助仔牛肉湯"],["ry5wvNEM","蘇 牛肉湯"],["Ix4hrXq8","新鮮牛肉湯(東門店)"],["IU9TaP9A","森山溫體牛肉湯（東安店）"],["xGMfHf5w","牛春永福牛肉湯"],["mrlSk8cs","清香牛肉湯"],["u7DAB2KU","文章牛肉湯 東寧旗艦店"],["YQw4iA8k","崇明新鮮牛肉湯"],["jd6akCmA","善化牛肉湯"],["2hxhb2ns","阿益牛肉湯"],["YUPuzlg8","阿牛牛肉湯"],["yG2b0984","鴻牛溫體牛肉湯-東寧店"],["MO0utAmw","陳記善化牛肉湯"],["AzkUHi9g","杜牛肉湯"],["ItauY2M8","姜姐牛雜湯"],["h1-xPmcc","阿家牛肉湯&火鍋"],["pInRx2og","蔡家牛肉湯"],["acOpV7lo","阿牛仔牛肉湯 總店"],["cuZAEZnQ","西羅殿牛肉湯"],["8MRuasXg","阿寶牛肉湯"],["KaWq_ss0","旗哥牛肉湯"],["ag4dOJjs","小周牛肉牛腩火鍋"],["cwpksmNg","海安牛肉食堂"]]; // [代號, 店名]
+const SHOPS = [["3HLla9M0","阿誠牛肉湯","中西區",4.7,4.83,""],["p0bSO3Zc","友愛牛肉湯","中西區",4.6,4.6,""],["f3dPllqM","台南市牛家莊牛肉湯","中西區",4.6,4.47,""],["e2A7J_P8","琴記牛肉湯","中西區",4.6,4.67,""],["b2Va9jDE","樑記正老店牛肉湯","中西區",4.5,5.0,""],["H5CkcPVU","鄭牛肉湯","中西區",4.5,4.57,""],["rO5Ls078","周鮮鮮 牛肉湯","中西區",4.5,4.87,""],["lAsCglKA","六千泓佐土產牛肉湯","中西區",4.3,4.77,""],["MAi6MjYI","鴻牛溫體牛肉湯-國華店","中西區",4.3,4.53,""],["mF81onRQ","無名牛肉湯（府前路）","中西區",4.2,4.47,""],["HIGlyVB8","盛牛肉湯","中西區",4.2,4.5,""],["x19YfuJQ","牛妹牛肉湯","中西區",4.2,4.27,"近期評分普通"],["8ynuIvmo","鬍鬚忠牛肉湯 安平店","安平區",4.6,4.17,"近期評分普通"],["NJ0PgdG8","金土產牛肉湯","安平區",4.6,4.63,""],["geaCDQI4","下港阿宏牛肉湯","安平區",4.5,4.93,""],["pqLWzqsk","阿財牛肉湯（安平古堡街）","安平區",4.4,4.43,""],["FK-QMFMo","阿堂牛肉專賣 安平店","安平區",4.4,4.37,""],["dMTpws1E","阿財牛肉湯 平豐店","安平區",4.3,4.37,""],["JoaUZkOU","助仔牛肉湯","安平區",4.1,4.13,"近期評分普通"],["ry5wvNEM","蘇 牛肉湯","東區",4.6,4.57,""],["Ix4hrXq8","新鮮牛肉湯(東門店)","東區",4.5,4.43,""],["IU9TaP9A","森山溫體牛肉湯（東安店）","東區",4.5,4.43,""],["xGMfHf5w","牛春永福牛肉湯","東區",4.5,4.23,"近期評分普通"],["mrlSk8cs","清香牛肉湯","東區",4.5,4.57,""],["u7DAB2KU","文章牛肉湯 東寧旗艦店","東區",4.4,4.3,""],["YQw4iA8k","崇明新鮮牛肉湯","東區",4.4,4.2,"近期評分普通"],["jd6akCmA","善化牛肉湯","東區",4.4,4.33,""],["2hxhb2ns","阿益牛肉湯","東區",4.4,4.47,""],["YUPuzlg8","阿牛牛肉湯","東區",4.3,4.53,""],["yG2b0984","鴻牛溫體牛肉湯-東寧店","東區",4.3,4.1,"近期評分普通"],["MO0utAmw","陳記善化牛肉湯","南區",4.7,4.87,""],["AzkUHi9g","杜牛肉湯","南區",4.7,4.67,""],["ItauY2M8","姜姐牛雜湯","南區",4.7,4.7,""],["h1-xPmcc","阿家牛肉湯&火鍋","南區",4.6,4.83,""],["pInRx2og","蔡家牛肉湯","南區",4.6,4.3,""],["acOpV7lo","阿牛仔牛肉湯 總店","南區",4.5,4.2,"近期評分普通"],["cuZAEZnQ","西羅殿牛肉湯","北區",4.6,4.57,""],["8MRuasXg","阿寶牛肉湯","北區",4.5,4.4,""],["KaWq_ss0","旗哥牛肉湯","北區",4.2,4.33,""],["ag4dOJjs","小周牛肉牛腩火鍋","中西區",4.6,4.8,""],["cwpksmNg","海安牛肉食堂","中西區",4.5,4.6,""],["r4Q0BVmY","尚好吃牛肉湯","北區",4.2,3.8,"近期評分較低"],["AJkF7TFI","阿村牛肉湯","中西區",3.8,0,"查不到營業時間，先確認再去；總評未滿 4 星"],["3TmUvews","圓環牛肉湯","中西區",4.2,4.07,"近期評分較低"],["6rimjAN4","長榮牛肉湯","東區",4.2,4.13,"先看近期評論再決定"],["g6_SWJSc","二牛牛肉湯","安平區",4.1,4.0,"近期評分較低"],["7OqS6tOU","潘家牛肉湯","中西區",3.8,3.43,"近期評分較低"],["jZ7W_n5Y","豪牛牛肉湯","中西區",4.9,4.37,"五星占 93%，也看一下低星評論；先看近期評論再決定"],["0DXBQK6k","娟姐牛肉湯","北區",4.8,4.63,"五星占 91%，也看一下低星評論；先看近期評論再決定"],["J3YTNG8M","文章牛肉湯 安平總店","安平區",4.3,4.13,"先看近期評論再決定"],["MuVcqAME","阿蓮牛肉湯-台南公園店","中西區",4.8,4.87,"五星占 90%，也看一下低星評論"],["srCx4vUM","富吉牛肉麵","中西區",4.7,4.83,""],["U7yIvFM8","鴻牛溫體牛肉湯-南門店","中西區",4.1,0,"Google 顯示暫時關閉（12/25 查）"],["74SXEkFU","阿棠牛肉湯","中西區",4.2,3.33,"近期評分較低；先看近期評論再決定"],["rMnkr65Q","牛哞王 溫體牛肉湯","南區",4.8,4.73,"五星占 92%，也看一下低星評論"],["sphL8lTI","阿杰溫體牛肉湯","中西區",4.7,4.6,"五星占 82%，也看一下低星評論"],["zWAF_AeI","民族路牛肉湯","中西區",4.2,3.43,"近期評分較低；先看近期評論再決定"],["wL_jWvpQ","鬍鬚忠牛肉湯","中西區",4.1,4.1,"先看近期評論再決定"],["uEJLNCXs","石精臼牛肉湯","中西區",3.9,3.73,"近期評分較低；先看近期評論再決定"],["JpxP7Knw","億哥牛肉湯（裕農路）","東區",4.0,3.87,"近期評分較低；先看近期評論再決定"],["qYKqL8yU","美鮮牛肉湯","南區",4.2,4.07,"近期評分較低"],["dURTcDtQ","永樂牛肉湯","中西區",4.1,3.33,"近期評分較低；先看近期評論再決定"],["5hACMbwk","灣裡正庄牛肉湯","南區",4.6,4.67,"評價較少（138 則）"],["1zt7sWlg","胡 現宰牛肉湯","南區",4.7,4.5,"先看近期評論再決定；評價較少（82 則）"],["Xz8aS0AI","小北牛肉湯","北區",4.2,4.07,"近期評分較低"],["jG67hI9o","其森牛肉湯-文賢店","中西區",4.2,3.83,"近期評分較低"],["Vfc2ECvU","阿文牛肉湯","北區",4.4,4.27,"評價較少（143 則）"],["FLXDQFUM","郡西溫體牛肉湯","中西區",5.0,4.87,"五星占 98%，也看一下低星評論"],["QpUweYOU","根牛肉火鍋（台南牛肉湯）","中西區",4.8,3.73,"五星占 90%，也看一下低星評論；近期評分較低"],["XFnrwLrY","安富牛肉湯","中西區",4.8,4.83,"五星占 88%，也看一下低星評論"],["l89mNnTM","國華牛肉湯","中西區",4.6,4.43,"五星占 82%，也看一下低星評論"],["pNBEWIZw","阿堂牛肉專賣正興店","中西區",4.5,4.23,"先看近期評論再決定"],["T_Io4HQo","鴻牛溫體牛肉湯-民權店","中西區",4.4,4.0,"近期評分較低"],["9UOzkABI","文品牛肉湯（民權店）","中西區",4.4,3.53,"近期評分較低；先看近期評論再決定"],["jSxW8S3U","康了牛肉湯","中西區",4.3,4.13,"先看近期評論再決定"],["FB1bwVdo","阿財牛肉湯 西門x保安店","中西區",4.2,4.03,"近期評分較低"],["k_hJZOaQ","文品牛肉湯","中西區",4.1,3.37,"近期評分較低"],["doYinTAQ","李好牛溫體牛肉湯爐","安平區",4.8,4.9,"五星占 89%，也看一下低星評論"],["JpHRre9U","台灣牛土產牛肉湯","安平區",4.6,4.03,"近期評分較低；先看近期評論再決定"],["mK626e_k","林家本產牛肉湯（安平）","安平區",4.0,2.87,"近期評分較低"],["bkEbzbvU","阿梅牛肉湯","東區",4.8,4.63,"五星占 83%，也看一下低星評論"],["WJvnDG44","吳家土產牛肉湯","東區",4.2,4.2,"Google 顯示暫時關閉（12/25 查）"],["eNGA1M6I","台南牛肉湯-老田牛肉湯","東區",4.1,3.93,"近期評分較低；先看近期評論再決定"],["fB4u_TAs","牛口水牛肉湯","東區",4.1,3.77,"近期評分較低"],["P2hn-P90","李阿舍牛肉湯","南區",4.8,4.8,"五星占 91%，也看一下低星評論"],["8RlMnEbM","杜牛肉湯（大成路口）","南區",4.3,4.47,"先看近期評論再決定"],["Qk4iYvQE","體育場樺哥土產牛肉湯","南區",4.1,2.93,"近期評分較低"],["5adF7mck","阿蓮牛肉湯北安店","北區",4.8,4.33,"五星占 92%，也看一下低星評論"],["IqFgVfVM","小董牛肉湯爐","北區",4.7,4.83,"五星占 84%，也看一下低星評論"],["XrgNLVco","新鮮牛肉湯（開元店）","北區",4.4,3.97,"近期評分較低"]]; // [代號, 店名, 行政區, Google 評分, 近 30 則平均, 提醒]
 const ITEMS = [['肉', 2, '鮮度、熟度、嫩度'], ['湯', 2, '鮮甜、濃淡、有沒有腥味'], ['飯', 1, '肉燥飯或白飯'], ['菜', 1, '燙青菜和其他小菜'], ['沾醬', 1, '醬料、薑絲搭不搭'], ['環境服務', 1, '乾淨、態度、等候'], ['CP 值', 1, '份量對得起價格嗎']];
 const KEY = 'beef-rating-1', KEY_ME = 'beef-rating-me', KEY_BAD = 'beef-rating-broken', MAX_PEOPLE = 6, MAX_CODE = 100000, EMPTY = '-'.repeat(ITEMS.length);
 const NAME = new Map(SHOPS);
@@ -281,8 +284,14 @@ function drawPeople() {
 }
 function drawShops() {
   const mine = people.get(me)?.r || new Map(), sel = $('shop'), o = [new Option('請選一家店', '')];
-  for (const [id, n] of SHOPS) { const v = mine.get(id); o.push(new Option((v && v[0] !== EMPTY ? '✓ ' : '') + n, id)); }
+  for (const z of new Set(SHOPS.map(x => x[2]))) {
+    const g = document.createElement('optgroup'); g.label = z;
+    for (const [id, n, , star] of SHOPS.filter(x => x[2] === z)) { const v = mine.get(id); g.append(new Option(`${v && v[0] !== EMPTY ? '✓ ' : ''}${n}（${star.toFixed(1)}）`, id)); }
+    o.push(g);
+  }
   sel.replaceChildren(...o); sel.value = shop;
+  const s = SHOPS.find(x => x[0] === shop);
+  say('info', s ? `Google ${s[3].toFixed(1)} 分${s[4] ? `，近 30 則平均 ${s[4].toFixed(2)}` : ''}${s[5] ? `。提醒：${s[5]}` : ''}` : '店名後面的數字是 Google 評分。');
 }
 function setScore(i, c) {
   const r = people.get(me).r, old = r.get(shop) || [EMPTY, 0], s = [...old[0]];

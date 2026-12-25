@@ -28,7 +28,8 @@
 <p class="warn" id="nosave" hidden>這個瀏覽器不讓網頁存檔，關掉就會消失。離開前請先複製代碼。</p>
 </section>
 <section id="scorebox" aria-labelledby="t2" hidden><h2 id="t2">評一家</h2>
-<label class="big-lab" for="shop">店家</label><select id="shop"></select>
+<label class="big-lab" for="shop">店家</label><select id="shop" aria-describedby="info"></select>
+<p class="msg" id="info"></p>
 <div id="scores"></div>
 <p id="mine" role="status"></p>
 <button class="text" id="wipe" type="button" hidden>清除這家的評分</button>
@@ -50,6 +51,7 @@
 </main>
 <footer><div class="wrap"><h2>使用前知道</h2><ul>
 <li>總分是每個人的加權平均，再取大家的平均。肉和湯各算兩份，其他各算一份；肉和湯都評了才有總分。</li>
+<li>店名旁的 Google 評分是 2026-12-25 查到的，只供參考，不會算進你們的評比。</li>
 <li>沒吃的項目不用評，不會被當成 0 分。</li>
 <li>評分和暱稱只存在這支手機的瀏覽器，本頁不會上傳，也不使用定位。</li>
 <li>代碼包含這支手機上所有人的暱稱、評過的店、分數和評分時間，清除過的店也會留下紀錄。代碼沒有加密，拿到的人都看得到，請只傳給同伴。</li>

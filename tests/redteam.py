@@ -132,6 +132,13 @@ with sync_playwright() as p:
     c = ctx(geo=False, t='2026-12-29T15:40:00Z'); pg = c.new_page(); pg.goto(URL)
     while pg.is_visible('#more'): pg.click('#more')
     ok('跨午夜連續營業顯示正確打烊時間', '營業到 13:30' in pg.locator('#list li', has_text='後甲圓環').inner_text()); c.close()
+    beef = [s for s in shops if '牛肉湯' in s['c']]; warned = {s['n'] for s in shops if 'w' in s}
+    c = ctx(geo=False, t='2026-12-26T04:00:00Z'); pg = c.new_page(); pg.goto(URL); pg.uncheck('#onlyopen'); pg.locator('#cats button', has_text='牛肉湯').first.click()
+    while pg.is_visible('#more'): pg.click('#more')
+    li = pg.locator('#list li').all_inner_texts(); ok('牛肉湯全部列出，都有評分，提醒正確', len(li) == len(beef) and all(any(t.startswith(s['n'] + '\n') and f"Google {s['g']:.1f} 分" in t and (s.get('w', '') in t) == True and ('提醒：' in t) == ('w' in s) for t in li) for s in beef), len(li))
+    got = set()
+    for _ in range(40): pg.click('#again'); got |= set(pg.locator('#trip h3').all_inner_texts())
+    ok('有提醒的店不會排進行程', not got & warned and len(got) > 5, got & warned); c.close()
     ok('中午排得出三站', not short, short)
     for w in (320, 390, 768):
         c = br.new_context(viewport={'width': w, 'height': 800}); pg = c.new_page(); pg.goto(URL); ok(f'{w}px 不會左右溢出', pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); c.close()
@@ -143,7 +150,7 @@ with sync_playwright() as p:
         c = ctx(color_scheme=sch, t='2026-12-26T04:00:00Z'); pg = c.new_page(); pg.goto(URL); pg.click('#gps'); pg.wait_for_timeout(300); pg.screenshot(path=f'/tmp/s_{sch}.png'); pg.evaluate("document.querySelector('#t2').scrollIntoView()"); pg.screenshot(path=f'/tmp/s2_{sch}.png'); c.close()
     br.close()
 # 建置端：惡意資料必須被擋下
-for evil in ({'n': '</script><script>alert(1)</script>'}, {'i': 'javascript:alert(1)'}, {'t': '<img src=x onerror=1>'}, {'z': 1}, {'n': 'A&<img src=x>'}, {'x': {'2026/12/28': []}}, {'x': {'2026-13-45': []}}, {'k': 'yes'}, {'t': 'x' * 5000}, {'h': [[[600, 700], [500, 550]]] * 7}, {'n': 'A\u202eB'}):
+for evil in ({'n': '</script><script>alert(1)</script>'}, {'i': 'javascript:alert(1)'}, {'t': '<img src=x onerror=1>'}, {'z': 1}, {'n': 'A&<img src=x>'}, {'x': {'2026/12/28': []}}, {'x': {'2026-13-45': []}}, {'k': 'yes'}, {'t': 'x' * 5000}, {'h': [[[600, 700], [500, 550]]] * 7}, {'n': 'A\u202eB'}, {'w': '<b>'}, {'g': 9}, {'r': '5'}, {'z': '高雄'}):
     d = pathlib.Path(tempfile.mkdtemp()); shutil.copytree(root / 'src', d / 'src'); shutil.copy(root / 'build.py', d); x = json.loads((d / 'src/shops.json').read_text('utf-8')); x[0].update(evil); (d / 'src/shops.json').write_text(json.dumps(x), 'utf-8')
     ok(f'惡意資料被建置擋下 {list(evil)[0]}', subprocess.run([sys.executable, 'build.py'], cwd=d, capture_output=True).returncode != 0 and subprocess.run([sys.executable, '-O', 'build.py'], cwd=d, capture_output=True).returncode != 0)
 html = (root / 'index.html').read_text('utf-8')
