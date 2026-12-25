@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{JS}}'; style-src '{{CSS}}'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>台南現在吃什麼</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a8201a'/%3E%3Cpath d='M5 15h22a11 11 0 0 1-22 0z' fill='%23fff'/%3E%3C/svg%3E">
+<style>{{STYLE}}</style>
+</head>
+<body>
+<p id="framed" hidden>為了保護你的位置，這個網頁不能嵌在其他網站裡使用。</p>
+<div id="app">
+<header><div class="wrap">
+<div><h1>台南現在<br>吃什麼</h1><p id="now"></p></div>
+<svg viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M44 24c-6-7 6-10 0-18"/><path d="M62 22c-6-7 6-10 0-18"/><path d="M80 24c-6-7 6-10 0-18"/></g><ellipse cx="60" cy="44" rx="52" ry="14" fill="#fff"/><ellipse cx="60" cy="45" rx="45" ry="10" fill="#e8b56a"/><g fill="#d9534a"><ellipse cx="42" cy="44" rx="12" ry="4.5"/><ellipse cx="66" cy="47" rx="13" ry="4.5"/><ellipse cx="80" cy="42" rx="10" ry="3.5"/></g><path d="M8 45c2 28 20 44 52 44s50-16 52-44c-6 9-26 13-52 13S14 54 8 45z" fill="#fff"/><path d="M15 64c12 7 28 10 45 10s33-3 45-10" fill="none" stroke="#1c4fa0" stroke-width="5"/><path d="M42 89h36v6H42z" fill="#fff"/></svg>
+<div class="loc">
+<button id="gps" type="button">用我的位置找</button>
+<p class="priv">本網頁不會上傳或儲存你的位置，只在這支手機上，用約 300 公尺的範圍計算。</p>
+<p id="status" role="status" aria-live="polite">不想開定位，也可以選附近的地點：</p>
+<div class="row" id="areas" role="group" aria-label="選擇地點"></div>
+<button id="clear" type="button" hidden>清除我的位置</button>
+</div>
+</div></header>
+<main class="wrap">
+<section aria-labelledby="t1"><div class="head"><h2 id="t1">幫你排一趟</h2><button id="again" type="button">換一組</button></div><ol id="trip"></ol></section>
+<section aria-labelledby="t2"><h2 id="t2">自己挑</h2>
+<div class="row" id="cats" role="group" aria-label="選擇種類"></div>
+<div class="opts"><label><input type="checkbox" id="onlyopen" checked>只看營業中</label><label><input type="checkbox" id="backup">也顯示候補店家</label></div>
+<p class="meta" id="count" role="status"></p>
+<ul id="list"></ul><button id="more" type="button" hidden>看更多</button></section>
+</main>
+<footer><div class="wrap"><h2>使用前知道</h2><ul>
+<li>營業時間整理自 2026-12-25 的公開資訊，不會自動更新。臨時公休請以店家公告為準。</li>
+<li>名單是個人整理，看總評價和近期評論挑選，不是官方評鑑。沒列入不代表不好。</li>
+<li>為了保護位置，距離是用你所在的大概範圍計算的直線概數，可能差幾百公尺。</li>
+<li>「候補」是符合基本條件、但未列入優先推薦的店。</li>
+<li>定位由手機和瀏覽器提供，它們有自己的隱私設定。</li>
+<li>按「導航」或「看店家」會離開本頁，打開 Google 地圖。本頁不會把你的位置交給它，但 Google 地圖可能自行使用你的定位。</li>
+</ul></div></footer>
+</div>
+<noscript><p>這個網頁需要開啟 JavaScript 才能使用。</p></noscript>
+<script>{{SCRIPT}}</script>
+</body>
+</html>
