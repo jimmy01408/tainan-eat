@@ -1,4 +1,4 @@
-"""把 src/ 組成單一 index.html，並計算 CSP 雜湊。只用 Python 標準函式庫。"""
+"""把 src/ 組成 index.html 與 rate.html，並計算 CSP 雜湊。只用 Python 標準函式庫。"""
 import base64, datetime, hashlib, json, pathlib, re
 root = pathlib.Path(__file__).parent
 src = root / 'src'
@@ -30,13 +30,20 @@ for s in shops:  # 資料驗證：格式不符就停止
         except ValueError: ok = False
         need(ok, s); day(r, s)
 data = json.dumps(shops, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c').replace('\u2028', '').replace('\u2029', '')
-js = (src / 'app.js').read_text('utf-8').replace('/*DATA*/[]', data)
-css = (src / 'style.css').read_text('utf-8')
-need('</script' not in js.lower() and '</style' not in css.lower(), '樣板')
+beef = [[s['i'][-8:], s['n']] for s in shops if '牛肉湯' in s['c']]
+need(len({x[0] for x in beef}) == len(beef), '牛肉湯代號重複')
+small = json.dumps(beef, ensure_ascii=False, separators=(',', ':'))
 h = lambda t: 'sha256-' + base64.b64encode(hashlib.sha256(t.encode()).digest()).decode()
-html = (src / 'template.html').read_text('utf-8')
-for k, v in {'JS': h(js), 'CSS': h(css), 'STYLE': css, 'SCRIPT': js}.items():
-    need(html.count('{{%s}}' % k) == 1, k)
-    html = html.replace('{{%s}}' % k, v)
-(root / 'index.html').write_text(html, 'utf-8')
-print(len(shops), 'shops', len(html.encode()), 'bytes')
+base = (src / 'style.css').read_text('utf-8')
+def page(tpl, script, mark, value, css, out):
+    js = (src / script).read_text('utf-8'); need(js.count(mark) == 1, script); js = js.replace(mark, value)
+    need('</script' not in js.lower() and '</style' not in css.lower(), '樣板')
+    html = (src / tpl).read_text('utf-8')
+    for k, v in {'JS': h(js), 'CSS': h(css), 'STYLE': css, 'SCRIPT': js}.items():
+        need(html.count('{{%s}}' % k) == 1, k)
+        html = html.replace('{{%s}}' % k, v)
+    (root / out).write_text(html, 'utf-8')
+    print(out, len(html.encode()), 'bytes')
+page('template.html', 'app.js', '/*DATA*/[]', data, base, 'index.html')
+page('rate.html', 'rate.js', '/*SHOPS*/[]', small, base + (src / 'rate.css').read_text('utf-8'), 'rate.html')
+print(len(shops), 'shops', len(beef), 'beef')

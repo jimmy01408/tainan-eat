@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9RVniDAFdA6RUpWujBtFn/vezYnH769vyHWiG/Wn5ZQ='; style-src 'sha256-U1CML1AuxdcPJSuB/8UPUufaf+hpq27FCrWvqHIVMzs='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9RVniDAFdA6RUpWujBtFn/vezYnH769vyHWiG/Wn5ZQ='; style-src 'sha256-yaOMNfk3vIXwDQH1WqVwX0wwDls9XEBMsJRFxxiy6gw='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -55,6 +55,7 @@ h2{font-size:23px;line-height:1.25;font-weight:800}
 .opts label{display:flex;align-items:center;gap:8px;min-height:44px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
 #list li{padding:16px 0;border-top:1px solid var(--line)}
+.promo{display:block;background:var(--soft);color:var(--ink);border-radius:12px;padding:14px 16px;margin-top:14px;text-decoration:none}.promo b{display:block;font-size:18px;color:var(--blue);text-decoration:underline}
 #more{width:100%;background:var(--soft);font-weight:700;margin:8px 0}
 #trip .full{display:block}
 .empty{padding:18px;background:var(--soft);border-radius:12px}
@@ -80,6 +81,7 @@ footer h2{font-size:18px;margin-bottom:6px}footer li{margin:6px 0 6px 18px;list-
 </div></header>
 <main class="wrap">
 <section aria-labelledby="t1"><div class="head"><h2 id="t1">幫你排一趟</h2><button id="again" type="button">換一組</button></div><ol id="trip"></ol></section>
+<a class="promo" href="rate.html"><b>牛肉湯評比</b><span>每人打 1 到 10 分，選出總分前三名</span></a>
 <section aria-labelledby="t2"><h2 id="t2">自己挑</h2>
 <div class="row" id="cats" role="group" aria-label="選擇種類"></div>
 <div class="opts"><label><input type="checkbox" id="onlyopen" checked>只看營業中</label><label><input type="checkbox" id="backup">也顯示候補店家</label></div>

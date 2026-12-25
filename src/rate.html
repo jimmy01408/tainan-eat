@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{JS}}'; style-src '{{CSS}}'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>牛肉湯評比</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a8201a'/%3E%3Cpath d='M5 15h22a11 11 0 0 1-22 0z' fill='%23fff'/%3E%3C/svg%3E">
+<style>{{STYLE}}</style>
+</head>
+<body>
+<p id="framed" hidden>這個網頁不能嵌在其他網站裡使用。</p>
+<div id="app">
+<header><div class="wrap">
+<div><a class="back" href="index.html">回到找店</a><h1>牛肉湯評比</h1><p>每人各評各的，合併後看總分前三名和各項第一。</p></div>
+</div></header>
+<main class="wrap">
+<section aria-labelledby="t1"><h2 id="t1">誰在評分</h2>
+<div class="row" id="people" role="group" aria-label="選擇評分的人"></div>
+<p class="meta" id="choose">先加入自己的暱稱，或點選自己的名字，再開始評分。</p>
+<form id="add"><div id="addbox" class="line"><input type="text" id="name" maxlength="16" autocomplete="off" placeholder="新增暱稱" aria-label="新增評分人暱稱"><button class="main">加入</button></div></form>
+<p class="msg" id="addmsg" role="status"></p>
+<div id="who" class="line"><button class="text" id="rename" type="button">改名</button><button class="text" id="drop" type="button"></button></div>
+<p class="warn" id="lost" role="alert" hidden>之前的存檔讀不出來。請貼上群組裡最近的代碼來還原評分。</p>
+<p class="warn" id="nosave" hidden>這個瀏覽器不讓網頁存檔，關掉就會消失。離開前請先複製代碼。</p>
+</section>
+<section id="scorebox" aria-labelledby="t2" hidden><h2 id="t2">評一家</h2>
+<label class="big-lab" for="shop">店家</label><select id="shop"></select>
+<div id="scores"></div>
+<p id="mine" role="status"></p>
+<button class="text" id="wipe" type="button" hidden>清除這家的評分</button>
+</section>
+<section aria-labelledby="t3"><h2 id="t3">合併大家的評分</h2>
+<p class="meta">把這支手機的代碼傳給同伴，再把他們的代碼貼進來。改過分數要重傳一次。</p>
+<div class="line"><button class="main" id="copy" type="button">複製代碼</button><button class="plain" id="share" type="button">分享代碼</button></div>
+<textarea id="out" readonly hidden aria-label="評分代碼"></textarea>
+<label class="big-lab" for="in">貼上同伴的代碼</label><textarea id="in" autocomplete="off" spellcheck="false" placeholder="可以一次貼好幾個人的訊息"></textarea>
+<div class="line"><button class="plain" id="join" type="button">合併</button></div>
+<p class="msg" id="swapmsg" role="status"></p>
+</section>
+<section aria-labelledby="t4"><h2 id="t4">評比結果</h2>
+<p class="meta" id="based"></p>
+<h3 class="sub">總分前三名</h3><ol id="top"></ol>
+<h3 class="sub">各項第一名</h3><ul id="best"></ul>
+<details id="allbox"><summary>看全部店家</summary><ul id="all"></ul></details>
+</section>
+</main>
+<footer><div class="wrap"><h2>使用前知道</h2><ul>
+<li>總分是每個人的加權平均，再取大家的平均。肉和湯各算兩份，其他各算一份；肉和湯都評了才有總分。</li>
+<li>沒吃的項目不用評，不會被當成 0 分。</li>
+<li>評分和暱稱只存在這支手機的瀏覽器，本頁不會上傳，也不使用定位。</li>
+<li>代碼包含這支手機上所有人的暱稱、評過的店、分數和評分時間，清除過的店也會留下紀錄。代碼沒有加密，拿到的人都看得到，請只傳給同伴。</li>
+<li>請固定用同一個瀏覽器。LINE 裡直接打開的網頁，紀錄和 Safari、Chrome 是分開的。</li>
+<li>換手機或紀錄不見時，先貼回群組裡的代碼，再點自己的名字，不要重新加入，否則會被算成兩個人。</li>
+<li>清除瀏覽資料，或很久沒打開，手機都可能刪掉紀錄。複製代碼傳到群組，就是備份。</li>
+</ul></div></footer>
+</div>
+<noscript><p>這個網頁需要開啟 JavaScript 才能使用。</p></noscript>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

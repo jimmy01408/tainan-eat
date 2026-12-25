@@ -44,6 +44,7 @@ h2{font-size:23px;line-height:1.25;font-weight:800}
 .opts label{display:flex;align-items:center;gap:8px;min-height:44px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
 #list li{padding:16px 0;border-top:1px solid var(--line)}
+.promo{display:block;background:var(--soft);color:var(--ink);border-radius:12px;padding:14px 16px;margin-top:14px;text-decoration:none}.promo b{display:block;font-size:18px;color:var(--blue);text-decoration:underline}
 #more{width:100%;background:var(--soft);font-weight:700;margin:8px 0}
 #trip .full{display:block}
 .empty{padding:18px;background:var(--soft);border-radius:12px}
