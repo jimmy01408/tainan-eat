@@ -8,4 +8,4 @@
 - 測試：`python3 tests/redteam.py` 與 `python3 tests/rate.py`（需要 Playwright 與 Chrome）。
 - 資安標準：見 `SECURITY.md`。
 
-營業時間整理自 2026-12-25 的公開資訊，不會自動更新。名單是個人整理，不是官方評鑑。
+營業時間整理自 2027-01-01 的公開資訊，不會自動更新。名單是個人整理，不是官方評鑑。
