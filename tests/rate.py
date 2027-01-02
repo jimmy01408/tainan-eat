@@ -125,6 +125,15 @@ with sync_playwright() as p:
     for n, js in {'壞 JSON': "localStorage.setItem('beef-rating-1','{x')", '惡意存檔': "localStorage.setItem('beef-rating-1',JSON.stringify([['<img src=x onerror=1>',[]]]))"}.items():
         c, pg = new(); pg.evaluate(js); pg.reload(); ok('存檔異常會提醒並保留原檔：' + n, not pg.errs and pg.is_visible('#lost') and pg.evaluate("!!localStorage.getItem('beef-rating-broken')")); c.close()
     c, pg = new(); pg.add_init_script("Storage.prototype.setItem=()=>{throw 1};Storage.prototype.getItem=()=>{throw 1}"); pg.goto(URL); pg.fill('#name', '甲'); pg.click('#add button'); ok('不能存檔時會提醒', pg.is_visible('#nosave') and not pg.errs); c.close()
+    # 搜尋店家
+    c, pg = new(); pg.fill('#name', '甲'); pg.click('#add button'); hits = lambda q: (pg.fill('#q', q), pg.locator('#hits button b').all_inner_texts())[1]
+    lost = [n for _, n in shops if n not in hits(n[:20])]
+    ok('每一家都能用店名搜到', not lost, lost)
+    ok('部分店名、略字、分店、地區都搜得到', '旗哥牛肉湯' in hits('旗哥') and hits('鴻牛國華') == ['鴻牛溫體牛肉湯-國華店'] and '周鮮鮮 牛肉湯' in hits('周鮮鮮牛肉湯') and hits('文章　東寧') == ['文章牛肉湯 東寧旗艦店'] and hits('鴻牛 東區') == ['鴻牛溫體牛肉湯-東寧店'] and '台灣牛土產牛肉湯' in hits('臺灣牛'))
+    ok('結果最多 8 家並說明總數', len(hits('牛肉湯')) == 8 and '先列 8 家' in pg.inner_text('#found')); ok('找不到會說明', hits('小籠包') == [] and '找不到' in pg.inner_text('#found'))
+    odd = [hits(q) for q in ('<img src=x onerror=1>', '.*', '(((', '   ', '-')]; ok('特殊字元不會出錯或注入', not pg.errs and pg.locator('#hits img').count() == 0 and odd[3] == [] and odd[4] == [], odd)
+    pg.fill('#q', '旗哥'); pg.click('#hits button'); ok('點結果就能評分，搜尋框清空', pg.input_value('#q') == '' and pg.locator('#hits button').count() == 0 and pg.input_value('#shop') == dict((n, i) for i, n in shops)['旗哥牛肉湯'] and pg.locator('#scores .item').count() == 7)
+    pg.fill('#q', '鴻牛'); pg.locator('#scores .item').first.locator('button').nth(8).click(); ok('評分時不會清掉輸入中的搜尋', pg.input_value('#q') == '鴻牛'); pg.fill('#q', '旗哥'); ok('搜尋結果會標示已評過', pg.inner_text('#hits b').startswith('✓')); ok('搜尋不產生網路請求', set(pg.reqs) == {URL}); c.close()
     # 同步分頁
     c, pg = new(); q = c.new_page(); q.goto(URL); join(pg, code([['甲', [g]]])); q.wait_for_timeout(300); ok('兩個分頁會同步', '甲' in q.inner_text('#people')); c.close()
     # CSP
@@ -138,7 +147,7 @@ with sync_playwright() as p:
     # 版面
     ppl = [[n, ratings([i for i, _ in shops[:12]])] for n in ('一二三四五六七八', 'WWWWWWWW', '丙')]
     for w in (320, 390, 768):
-        c, pg = new(); pg.set_viewport_size({'width': w, 'height': 800}); join(pg, code(ppl)); pg.click('#people button'); pg.select_option('#shop', shops[1][0]); pg.click('summary')
+        c, pg = new(); pg.set_viewport_size({'width': w, 'height': 800}); join(pg, code(ppl)); pg.click('#people button'); pg.select_option('#shop', shops[1][0]); pg.fill('#q', '鴻牛'); pg.click('summary')
         ok(f'{w}px 不會左右溢出', pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); pg.screenshot(path=f'/tmp/r{w}.png', full_page=True) if w < 700 else None; c.close()
     c, pg = new(color_scheme='dark'); join(pg, code(ppl)); pg.click('#people button'); pg.select_option('#shop', shops[1][0]); pg.screenshot(path='/tmp/rdark.png', full_page=True); c.close(); br.close()
     wk = p.webkit.launch(); c = wk.new_context(**{k: x for k, x in p.devices['iPhone 13'].items() if k != 'default_browser_type'}); pg = c.new_page(); e = []; pg.on('pageerror', lambda x: e.append(str(x))); pg.goto(URL); join(pg, code(ppl)); pg.click('#people button'); pg.select_option('#shop', shops[1][0]); pg.locator('#scores .item').first.locator('button').nth(9).click(); pg.click('#copy'); pg.wait_for_timeout(300)

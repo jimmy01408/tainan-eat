@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0kbxTIYBy7cpFcVhC0YfMa6oRmkbO1N9tb8biM9uuT8='; style-src 'sha256-lwTx/SrRHmk9Bw56acTYJ9mDaczaQpHnRoRKU5go9Q0='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-P2tV+r0MN5PNYa/GqqmgnbEnVWqK+HYd7KkGQd2NbHU='; style-src 'sha256-GoXxqx4LicWrbs9szmEcM8DONfV11J4F6vRBGwCVNXc='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -98,6 +98,9 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
 p.warn{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:12px}
 @media(max-width:359px){.nums{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #who{gap:18px;margin:0}
+.hits{display:grid;gap:8px}
+.hits button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;text-align:left;background:var(--soft);padding:10px 14px;min-height:48px}
+.hits .hint{flex:none}
 </style>
 </head>
 <body>
@@ -117,7 +120,9 @@ p.warn{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:12
 <p class="warn" id="nosave" hidden>這個瀏覽器不讓網頁存檔，關掉就會消失。離開前請先複製代碼。</p>
 </section>
 <section id="scorebox" aria-labelledby="t2" hidden><h2 id="t2">評一家</h2>
-<label class="big-lab" for="shop">店家</label><select id="shop" aria-describedby="info"></select>
+<label class="big-lab" for="q">搜尋店家</label><input type="text" id="q" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="輸入店名或地區，例如 鴻牛 東區">
+<p class="msg" id="found" role="status"></p><div class="hits" id="hits"></div>
+<label class="big-lab" for="shop">或從名單選</label><select id="shop" aria-describedby="info"></select>
 <p class="msg" id="info"></p>
 <div id="scores"></div>
 <p id="mine" role="status"></p>
@@ -282,6 +287,22 @@ function drawPeople() {
   $('addbox').hidden = people.size >= MAX_PEOPLE;
   $('choose').hidden = !!me;
 }
+const plain = t => t.normalize('NFKC').toLowerCase().replace(/臺/g, '台').replace(/[^\p{L}\p{N}]/gu, '');
+const inOrder = (t, q) => { let i = 0; for (const c of t) if (c === q[i]) i++; return i >= q.length; };
+function search(text) { // 每個詞都要符合店名或行政區；找不到才放寬成「字的順序相同」
+  const words = text.split(/\s+/).map(plain).filter(Boolean), all = SHOPS.map(s => [s, plain(s[1] + s[2])]);
+  if (!words.length) return null;
+  const hit = all.filter(([, t]) => words.every(w => t.includes(w)));
+  return (hit.length ? hit : all.filter(([, t]) => inOrder(t, [...words.join('')]))).map(x => x[0]);
+}
+function drawHits() {
+  const l = search($('q').value), mine = people.get(me)?.r || new Map();
+  say('found', !l ? '' : !l.length ? '找不到。這裡只有牛肉湯的店，請換個店名試試。' : l.length > 8 ? `找到 ${l.length} 家，先列 8 家，多打幾個字會更準。` : `找到 ${l.length} 家，點店名開始評分。`);
+  $('hits').replaceChildren(...(l || []).slice(0, 8).map(([id, n, z, star]) => {
+    const v = mine.get(id), b = button('', null, () => { shop = id; $('q').value = ''; draw(); $('shop').focus(); });
+    b.append(el('b', '', (v && v[0] !== EMPTY ? '✓ ' : '') + n), el('span', 'hint', `${z}　Google ${star.toFixed(1)} 分`)); return b;
+  }));
+}
 function drawShops() {
   const mine = people.get(me)?.r || new Map(), sel = $('shop'), o = [new Option('請選一家店', '')];
   for (const z of new Set(SHOPS.map(x => x[2]))) {
@@ -289,7 +310,7 @@ function drawShops() {
     for (const [id, n, , star] of SHOPS.filter(x => x[2] === z)) { const v = mine.get(id); g.append(new Option(`${v && v[0] !== EMPTY ? '✓ ' : ''}${n}（${star.toFixed(1)}）`, id)); }
     o.push(g);
   }
-  sel.replaceChildren(...o); sel.value = shop;
+  sel.replaceChildren(...o); sel.value = shop; drawHits();
   const s = SHOPS.find(x => x[0] === shop);
   say('info', s ? `Google ${s[3].toFixed(1)} 分${s[4] ? `，近 30 則平均 ${s[4].toFixed(2)}` : ''}${s[5] ? `。提醒：${s[5]}` : ''}` : '店名後面的數字是 Google 評分。');
 }
@@ -352,6 +373,7 @@ $('rename').addEventListener('click', () => {
   p.t = after(p.t); p.n = n; say('addmsg', '已改名。請重新傳一次代碼，同伴才會看到新名字。'); save(); draw();
 });
 $('drop').addEventListener('click', () => { if (me && confirm(`刪除「${label(me)}」在這支手機上的所有評分？之後如果貼上含有這個人的代碼，他的評分會再出現。`)) { people.delete(me); pick(''); if (!people.size) { broken = false; try { localStorage.removeItem(KEY_BAD); } catch { /* 無法存取 */ } } save(); draw(); $('name').focus(); } });
+$('q').addEventListener('input', drawHits);
 $('shop').addEventListener('change', () => { shop = NAME.has($('shop').value) ? $('shop').value : ''; draw(); });
 $('wipe').addEventListener('click', () => {
   if (!confirm(`清除「${label(me)}」給「${NAME.get(shop)}」的分數？清除後，貼回舊代碼也不會還原。`)) return;

@@ -130,6 +130,22 @@ function drawPeople() {
   $('addbox').hidden = people.size >= MAX_PEOPLE;
   $('choose').hidden = !!me;
 }
+const plain = t => t.normalize('NFKC').toLowerCase().replace(/臺/g, '台').replace(/[^\p{L}\p{N}]/gu, '');
+const inOrder = (t, q) => { let i = 0; for (const c of t) if (c === q[i]) i++; return i >= q.length; };
+function search(text) { // 每個詞都要符合店名或行政區；找不到才放寬成「字的順序相同」
+  const words = text.split(/\s+/).map(plain).filter(Boolean), all = SHOPS.map(s => [s, plain(s[1] + s[2])]);
+  if (!words.length) return null;
+  const hit = all.filter(([, t]) => words.every(w => t.includes(w)));
+  return (hit.length ? hit : all.filter(([, t]) => inOrder(t, [...words.join('')]))).map(x => x[0]);
+}
+function drawHits() {
+  const l = search($('q').value), mine = people.get(me)?.r || new Map();
+  say('found', !l ? '' : !l.length ? '找不到。這裡只有牛肉湯的店，請換個店名試試。' : l.length > 8 ? `找到 ${l.length} 家，先列 8 家，多打幾個字會更準。` : `找到 ${l.length} 家，點店名開始評分。`);
+  $('hits').replaceChildren(...(l || []).slice(0, 8).map(([id, n, z, star]) => {
+    const v = mine.get(id), b = button('', null, () => { shop = id; $('q').value = ''; draw(); $('shop').focus(); });
+    b.append(el('b', '', (v && v[0] !== EMPTY ? '✓ ' : '') + n), el('span', 'hint', `${z}　Google ${star.toFixed(1)} 分`)); return b;
+  }));
+}
 function drawShops() {
   const mine = people.get(me)?.r || new Map(), sel = $('shop'), o = [new Option('請選一家店', '')];
   for (const z of new Set(SHOPS.map(x => x[2]))) {
@@ -137,7 +153,7 @@ function drawShops() {
     for (const [id, n, , star] of SHOPS.filter(x => x[2] === z)) { const v = mine.get(id); g.append(new Option(`${v && v[0] !== EMPTY ? '✓ ' : ''}${n}（${star.toFixed(1)}）`, id)); }
     o.push(g);
   }
-  sel.replaceChildren(...o); sel.value = shop;
+  sel.replaceChildren(...o); sel.value = shop; drawHits();
   const s = SHOPS.find(x => x[0] === shop);
   say('info', s ? `Google ${s[3].toFixed(1)} 分${s[4] ? `，近 30 則平均 ${s[4].toFixed(2)}` : ''}${s[5] ? `。提醒：${s[5]}` : ''}` : '店名後面的數字是 Google 評分。');
 }
@@ -200,6 +216,7 @@ $('rename').addEventListener('click', () => {
   p.t = after(p.t); p.n = n; say('addmsg', '已改名。請重新傳一次代碼，同伴才會看到新名字。'); save(); draw();
 });
 $('drop').addEventListener('click', () => { if (me && confirm(`刪除「${label(me)}」在這支手機上的所有評分？之後如果貼上含有這個人的代碼，他的評分會再出現。`)) { people.delete(me); pick(''); if (!people.size) { broken = false; try { localStorage.removeItem(KEY_BAD); } catch { /* 無法存取 */ } } save(); draw(); $('name').focus(); } });
+$('q').addEventListener('input', drawHits);
 $('shop').addEventListener('change', () => { shop = NAME.has($('shop').value) ? $('shop').value : ''; draw(); });
 $('wipe').addEventListener('click', () => {
   if (!confirm(`清除「${label(me)}」給「${NAME.get(shop)}」的分數？清除後，貼回舊代碼也不會還原。`)) return;

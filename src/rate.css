@@ -32,3 +32,6 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
 p.warn{background:var(--soft);border-radius:12px;padding:12px 16px;margin-top:12px}
 @media(max-width:359px){.nums{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #who{gap:18px;margin:0}
+.hits{display:grid;gap:8px}
+.hits button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;text-align:left;background:var(--soft);padding:10px 14px;min-height:48px}
+.hits .hint{flex:none}

@@ -28,7 +28,9 @@
 <p class="warn" id="nosave" hidden>這個瀏覽器不讓網頁存檔，關掉就會消失。離開前請先複製代碼。</p>
 </section>
 <section id="scorebox" aria-labelledby="t2" hidden><h2 id="t2">評一家</h2>
-<label class="big-lab" for="shop">店家</label><select id="shop" aria-describedby="info"></select>
+<label class="big-lab" for="q">搜尋店家</label><input type="text" id="q" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="輸入店名或地區，例如 鴻牛 東區">
+<p class="msg" id="found" role="status"></p><div class="hits" id="hits"></div>
+<label class="big-lab" for="shop">或從名單選</label><select id="shop" aria-describedby="info"></select>
 <p class="msg" id="info"></p>
 <div id="scores"></div>
 <p id="mine" role="status"></p>
