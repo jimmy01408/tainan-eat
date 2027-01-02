@@ -1,5 +1,5 @@
 """評比頁測試：python3 tests/rate.py。使用假名與隨機分數。"""
-import functools, http.server, json, pathlib, random, re, shutil, sys, threading
+import functools, http.server, json, pathlib, random, re, shutil, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).parent.parent
 class H(http.server.SimpleHTTPRequestHandler):
@@ -125,6 +125,36 @@ with sync_playwright() as p:
     for n, js in {'壞 JSON': "localStorage.setItem('beef-rating-1','{x')", '惡意存檔': "localStorage.setItem('beef-rating-1',JSON.stringify([['<img src=x onerror=1>',[]]]))"}.items():
         c, pg = new(); pg.evaluate(js); pg.reload(); ok('存檔異常會提醒並保留原檔：' + n, not pg.errs and pg.is_visible('#lost') and pg.evaluate("!!localStorage.getItem('beef-rating-broken')")); c.close()
     c, pg = new(); pg.add_init_script("Storage.prototype.setItem=()=>{throw 1};Storage.prototype.getItem=()=>{throw 1}"); pg.goto(URL); pg.fill('#name', '甲'); pg.click('#add button'); ok('不能存檔時會提醒', pg.is_visible('#nosave') and not pg.errs); c.close()
+    # 備註：跟著代碼走、不影響分數、不可注入
+    def ncode(obj, raw=None):
+        q = base64.urlsafe_b64encode(raw if raw is not None else json.dumps([[pid(n), r] for n, r in obj], ensure_ascii=False).encode()).decode().rstrip('=')
+        return 'NRN1=' + re.sub(r'.{32}(?=.)', r'\g<0> ', q) + '=' + fnv(q)
+    nstore = lambda pg: pg.evaluate("localStorage.getItem('beef-notes-1')")
+    c, pg = new(permissions=['clipboard-read', 'clipboard-write']); pg.fill('#name', '甲'); pg.click('#add button'); ok('沒選店時不顯示備註欄', not pg.is_visible('#note')); pg.select_option('#shop', A)
+    for k in (0, 1): pg.locator('#scores .item').nth(k).locator('button').nth(8).click()
+    txt = '湯很甜 <b>"肉"</b> 👨‍👩‍👧 \u202e偏老\n要排隊e\u200e\u0301'; pg.click('#note'); pg.keyboard.insert_text(txt); clean = '湯很甜 <b>"肉"</b> 👨‍👩‍👧 偏老 要排隊é'
+    pg.locator('#scores .item').nth(2).locator('button').nth(2).click(); ok('打完備註直接點分數不會落空', '3 分' in pg.locator('#scores .item').nth(2).inner_text())
+    pg.click('summary'); ok('備註以純文字顯示在全部店家', f'甲：{clean}' in pg.inner_text('#all') and pg.locator('#all b').count() == 0, pg.inner_text('#all'))
+    pg.reload(); pg.select_option('#shop', A); ok('重新整理後備註還在', pg.input_value('#note') == clean, pg.input_value('#note')); pg.select_option('#shop', shops[1][0]); ok('換店不會帶到別家的備註', pg.input_value('#note') == '')
+    pg.fill('#note', '只寫備註'); ok('只寫備註也會列出，不列入排名', '只有備註' in pg.evaluate("document.getElementById('all').textContent") and pg.locator('#top li').count() == 1)
+    pg.click('#copy'); pg.wait_for_function("document.getElementById('swapmsg').textContent.includes('已複製')"); clip = pg.evaluate('navigator.clipboard.readText()')
+    c2, p2 = new(); m = join(p2, clip + '\n謝謝'); ok('備註可在另一支手機合併', '已合併 1 人' in m and nstore(p2) == nstore(pg) and clean in p2.evaluate("document.getElementById('all').textContent"), m)
+    b4 = (store(p2), nstore(p2)); cut = clip.rstrip(); hdr = cut.index('NRN1=')
+    res = [join(p2, x) for x in (cut[:-1], cut[:-30], cut[:hdr + 4], cut[:hdr + 5], cut[:hdr + 50], cut[:hdr] + cut[hdr + 5:], cut.replace('NRN1=', 'NRN1=A'))]; ok('備註段斷掉或被改就全部不合併', all('都沒有合併' in r for r in res) and (store(p2), nstore(p2)) == b4, res); c2.close()
+    c2 = br.new_context(); p2 = c2.new_page(); old = subprocess.run(['git', 'show', '4d1a81b:rate.html'], cwd=root, capture_output=True).stdout; c2.route('**/rate.html', lambda rt: rt.fulfill(body=old, content_type='text/html')) if old else print('略過舊版比對：找不到舊版'); p2.goto(URL); m = join(p2, clip); ok('還沒更新的舊版頁面仍可合併評分', '已合併 1 人' in m and '7.80' in p2.inner_text('#top'), m); c2.close()
+    pg.select_option('#shop', A); pg.click('#wipe'); ok('清除分數時保留備註', pg.input_value('#note') == clean); pg.fill('#note', ''); join(pg, clip); ok('刪掉的備註不會被舊代碼還原', pg.input_value('#note') == '')
+    pg.click('#drop'); ok('刪除人時備註一起刪除', nstore(pg) == '[]'); ok('備註全程無額外網路請求', set(pg.reqs) == {URL} and not pg.errs, pg.errs); c.close()
+    c, pg = new(); s0 = code([['甲', [[A, '99-----', T]]]]); join(pg, s0 + '\n' + ncode([['甲', [[A, '新', T + 5]]]])); join(pg, s0 + '\n' + ncode([['甲', [[A, '舊', T]]]])); ok('舊備註不會蓋掉新備註', '新' in nstore(pg) and '舊' not in nstore(pg)); b4 = (store(pg), nstore(pg))
+    wrong = [ncode([['丁', [[A, 'x', T]]]]), ncode([['甲', [[A, 'a\u202eb', T]]]]), ncode([['甲', [[A, 'a\nb', T]]]]), ncode([['甲', [[A, '長' * 101, T]]]]), ncode([['甲', [[A, '好吃\U000e0069', T]]]]), ncode([['甲', [[A, 'a\u200bb', T]]]]), ncode([['甲', [[A, 5, T]]]]), ncode([['甲', [[A, 'x', -1]]]]), ncode([['甲', [['__proto__', 'x', T]]]]), ncode([['甲', [[A, 'x', T], [A, 'y', T]]]]), ncode(None, b'{}'), ncode(None, b'\xff'), ncode(None, b'[' * 30000)]
+    res = [join(pg, s0 + '\n' + x) for x in wrong]; ok(f'{len(wrong)} 種惡意備註全部拒收、原資料不變', all('都沒有合併' in r for r in res) and (store(pg), nstore(pg)) == b4, res)
+    pg.evaluate("localStorage.setItem('beef-notes-1','{x')"); pg.reload(); ok('備註存檔異常會提醒，評分不受影響', pg.is_visible('#lost') and '9.00' in pg.inner_text('#top') and pg.evaluate("localStorage.getItem('beef-notes-broken')") == '{x'); c.close()
+    c, pg = new(permissions=['clipboard-read', 'clipboard-write']); ids = [i for i, _ in shops[:12]]; join(pg, code([[n, ratings(ids)] for n in '甲乙丙']) + '\n' + ncode([[n, [[i, '好' * 100, T] for i in ids]] for n in '甲乙丙'])); pg.locator('#people button').first.click(); pg.click('#copy'); pg.wait_for_function("document.getElementById('swapmsg').textContent.includes('已複製')"); clip = pg.evaluate('navigator.clipboard.readText()')
+    c2, p2 = new(); m = join(p2, clip); ok('太長時只附自己的備註並說明', len(clip) <= 9500 and '只附上你自己的備註' in pg.inner_text('#swapmsg') and '已合併 3 人' in m and len(json.loads(nstore(p2))) == 1, (len(clip), m)); c2.close(); c.close()
+    c, pg = new(); pg.evaluate("()=>{navigator.share=async x=>{window.S=x.text}}"); pg.evaluate("document.getElementById('share').hidden=false"); join(pg, code([[n, ratings(ids)] for n in '甲乙丙']) + '\n' + ncode([[n, [[i, '好' * 100, T] for i in ids]] for n in '甲乙丙'])); pg.locator('#people button').first.click(); pg.click('#share'); ok('分享時也會說明只附自己的備註', '只附上你自己的備註' in pg.inner_text('#swapmsg')); c.close()
+    c, pg = new(); res = [join(pg, s0 + x) for x in ('\nN', '\nNR', '\nNRN', '\nNRN1')]; ok('斷在備註段開頭會拒收', all('都沒有合併' in r for r in res), res); ok('合併後會說明備註則數', '備註 0 則' in join(pg, s0) and '備註 1 則' in join(pg, s0 + '\n' + ncode([['甲', [[A, '好', T]]]])))
+    ok('名單外的備註會說明', '1 家不在' in join(pg, s0 + '\n' + ncode([['甲', [['zzzzzzzz', '好', T]]]]))); ok('大量小段直接拒收', '都沒有合併' in join(pg, '\n'.join([s0] * 41)))
+    pg.click('#people button'); pg.select_option('#shop', A); q = c.new_page(); q.goto(URL); q.select_option('#shop', A); pg.click('#note'); q.fill('#note', '另一頁改的'); pg.wait_for_timeout(300); pg.keyboard.press('End'); pg.keyboard.type('X'); ok('兩個分頁改同一則備註不會互蓋', '另一頁改的' in nstore(pg), nstore(pg)); q.close()
+    pg.evaluate("localStorage.setItem('beef-rating-1','{x')"); pg.reload(); pg.fill('#name', '新人'); pg.click('#add button'); pg.reload(); join(pg, s0); ok('評分檔損壞時備註仍保留', '另一頁改的' in nstore(pg)); c.close()
     # 搜尋店家
     c, pg = new(); pg.fill('#name', '甲'); pg.click('#add button'); hits = lambda q: (pg.fill('#q', q), pg.locator('#hits button b').all_inner_texts())[1]
     lost = [n for _, n in shops if n not in hits(n[:20])]
@@ -147,7 +177,7 @@ with sync_playwright() as p:
     # 版面
     ppl = [[n, ratings([i for i, _ in shops[:12]])] for n in ('一二三四五六七八', 'WWWWWWWW', '丙')]
     for w in (320, 390, 768):
-        c, pg = new(); pg.set_viewport_size({'width': w, 'height': 800}); join(pg, code(ppl)); pg.click('#people button'); pg.select_option('#shop', shops[1][0]); pg.fill('#q', '鴻牛'); pg.click('summary')
+        c, pg = new(); pg.set_viewport_size({'width': w, 'height': 800}); join(pg, code(ppl)); pg.click('#people button'); pg.select_option('#shop', shops[1][0]); pg.fill('#note', 'W' * 100); pg.fill('#q', '鴻牛'); pg.click('summary')
         ok(f'{w}px 不會左右溢出', pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); pg.screenshot(path=f'/tmp/r{w}.png', full_page=True) if w < 700 else None; c.close()
     c, pg = new(color_scheme='dark'); join(pg, code(ppl)); pg.click('#people button'); pg.select_option('#shop', shops[1][0]); pg.screenshot(path='/tmp/rdark.png', full_page=True); c.close(); br.close()
     wk = p.webkit.launch(); c = wk.new_context(**{k: x for k, x in p.devices['iPhone 13'].items() if k != 'default_browser_type'}); pg = c.new_page(); e = []; pg.on('pageerror', lambda x: e.append(str(x))); pg.goto(URL); join(pg, code(ppl)); pg.click('#people button'); pg.select_option('#shop', shops[1][0]); pg.locator('#scores .item').first.locator('button').nth(9).click(); pg.click('#copy'); pg.wait_for_timeout(300)

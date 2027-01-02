@@ -34,6 +34,8 @@
 <p class="msg" id="info"></p>
 <div id="scores"></div>
 <p id="mine" role="status"></p>
+<div id="notebox" hidden><label class="big-lab" for="note">備註</label><textarea id="note" maxlength="100" autocomplete="off" aria-describedby="notemsg" placeholder="例如 湯很甜、肉偏老、要排隊"></textarea>
+<p class="msg" id="notemsg"></p></div>
 <button class="text" id="wipe" type="button" hidden>清除這家的評分</button>
 </section>
 <section aria-labelledby="t3"><h2 id="t3">合併大家的評分</h2>
@@ -55,8 +57,9 @@
 <li>總分是每個人的加權平均，再取大家的平均。肉和湯各算兩份，其他各算一份；肉和湯都評了才有總分。</li>
 <li>店名旁的 Google 評分是 2027-01-01 查到的，只供參考，不會算進你們的評比。</li>
 <li>沒吃的項目不用評，不會被當成 0 分。</li>
-<li>評分和暱稱只存在這支手機的瀏覽器，本頁不會上傳，也不使用定位。</li>
-<li>代碼包含這支手機上所有人的暱稱、評過的店、分數和評分時間，清除過的店也會留下紀錄。代碼沒有加密，拿到的人都看得到，請只傳給同伴。</li>
+<li>評分、備註和暱稱只存在這支手機的瀏覽器，本頁不會上傳，也不使用定位。</li>
+<li>備註不影響分數。它會跟著代碼傳給同伴，最後整理時也可能交給 AI 分析，請不要寫個人資料。</li>
+<li>代碼包含這支手機上所有人的暱稱、評過的店、分數、備註和填寫時間，清除過的店也會留下紀錄。內容太長時，只會附上你自己的備註。代碼沒有加密，拿到的人都看得到，請只傳給同伴。</li>
 <li>請固定用同一個瀏覽器。LINE 裡直接打開的網頁，紀錄和 Safari、Chrome 是分開的。</li>
 <li>換手機或紀錄不見時，先貼回群組裡的代碼，再點自己的名字，不要重新加入，否則會被算成兩個人。</li>
 <li>清除瀏覽資料，或很久沒打開，手機都可能刪掉紀錄。複製代碼傳到群組，就是備份。</li>
